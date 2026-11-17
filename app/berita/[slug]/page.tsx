@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -6,6 +7,57 @@ import { Suspense } from "react";
 import ShareButton from "@/components/ShareButton";
 
 export const instant = false;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const supabase = await createClient();
+
+  const { data: article } = await supabase
+    .from("articles")
+    .select("title, excerpt, cover_image_url")
+    .eq("slug", slug)
+    .single();
+
+  if (!article) {
+    return {
+      title: "Artikel Tidak Ditemukan | HIMAPEBSI UTM",
+    };
+  }
+
+  const articleUrl = `https://web-himapebsi.vercel.app/berita/${slug}`;
+
+  return {
+    title: `${article.title} | HIMAPEBSI UTM`,
+    description: article.excerpt,
+    openGraph: {
+      title: article.title,
+      description: article.excerpt,
+      url: articleUrl,
+      siteName: "HIMAPEBSI & Prodi PBSI UTM",
+      type: "article",
+      images: article.cover_image_url
+        ? [
+            {
+              url: article.cover_image_url,
+              width: 1200,
+              height: 630,
+              alt: article.title,
+            },
+          ]
+        : [],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.excerpt,
+      images: article.cover_image_url ? [article.cover_image_url] : [],
+    },
+  };
+}
 
 async function ArticleContent({ slug }: { slug: string }) {
   const supabase = await createClient();
