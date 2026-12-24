@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -216,8 +217,10 @@ export default function AdminProdiPage() {
 
           {formData.foto_kaprodi_url && (
             <div className="flex items-center gap-3 p-3 bg-stone-50 rounded-xl border border-stone-200">
-              <img
+              <Image
                 src={formData.foto_kaprodi_url}
+                width={56}
+                height={56}
                 alt={formData.nama_kaprodi || "Foto Kaprodi"}
                 className="w-14 h-14 rounded-full object-cover border border-amber-800/30 shrink-0"
               />

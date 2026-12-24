@@ -1,4 +1,5 @@
-﻿"use client";
+"use client";
+import Image from "next/image";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -40,8 +41,10 @@ export default function AdminSidebar() {
     <>
       <div className="md:hidden bg-[#2A1810] text-amber-100 p-4 flex items-center justify-between border-b border-amber-900/50 sticky top-0 z-30 w-full shrink-0">
         <div className="flex items-center gap-3">
-          <img
+          <Image
             src="/logo.png"
+            width={36}
+            height={36}
             alt="Logo HIMAPEBSI"
             className="w-9 h-9 object-contain shrink-0"
           />
@@ -74,8 +77,10 @@ export default function AdminSidebar() {
         <div className="space-y-6">
           <div className="flex items-center justify-between px-2 py-3 border-b border-amber-900/50">
             <div className="flex items-center gap-3">
-              <img
+              <Image
                 src="/logo.png"
+                width={40}
+                height={40}
                 alt="Logo HIMAPEBSI"
                 className="w-10 h-10 object-contain shrink-0"
               />

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { connection } from "next/server";
 import { Building2, Award, CheckCircle2, UserCheck } from "lucide-react";
@@ -42,8 +43,10 @@ export default async function ProdiPublicPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
           <div className="bg-white border border-stone-200 rounded-2xl p-6 text-center space-y-4 shadow-sm">
             {prodi?.foto_kaprodi_url ? (
-              <img
+              <Image
                 src={prodi.foto_kaprodi_url}
+                width={128}
+                height={128}
                 alt={prodi.nama_kaprodi || "Kepala Program Studi"}
                 className="w-32 h-32 rounded-2xl object-cover mx-auto border-2 border-amber-700/30 shadow-md"
               />

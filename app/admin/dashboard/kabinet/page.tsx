@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -410,8 +411,10 @@ export default function AdminKabinetPage() {
                   className="p-3 bg-stone-50 rounded-xl border border-stone-200 flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <img
+                    <Image
                       src={m.foto_url || m.image_url || "/logo.png"}
+                      width={36}
+                      height={36}
                       alt={m.nama_lengkap || m.name || "Pengurus"}
                       className="w-9 h-9 rounded-full object-cover shrink-0 border border-amber-800/30"
                     />

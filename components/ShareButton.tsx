@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { Share2, Copy, Check, MessageCircle } from "lucide-react";
@@ -27,7 +27,7 @@ export default function ShareButton({ title, slug }: ShareButtonProps) {
           text: `Baca artikel "${title}" di Website HIMAPEBSI UTM:`,
           url: articleUrl,
         });
-      } catch (err) {
+      } catch {
         // User membatalkan share
       }
     } else {

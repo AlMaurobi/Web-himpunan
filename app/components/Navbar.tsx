@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -25,8 +26,10 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           {/* Logo Resmi HIMAPEBSI */}
           <Link href="/" className="flex items-center gap-3 group">
-            <img
+            <Image
               src="/logo.png"
+              width={40}
+              height={40}
               alt="Logo HIMAPEBSI"
               className="w-10 h-10 object-contain shrink-0 group-hover:scale-105 transition-transform"
             />

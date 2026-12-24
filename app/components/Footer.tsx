@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import { usePathname } from "next/navigation";
 import { MapPin, MessageSquare } from "lucide-react";
@@ -16,8 +17,10 @@ export default function Footer() {
         {/* Kolom 1: Logo & Deskripsi */}
         <div className="space-y-3">
           <div className="flex items-center gap-3">
-            <img
+            <Image
               src="/logo.png"
+              width={40}
+              height={40}
               alt="Logo HIMAPEBSI"
               className="w-10 h-10 object-contain"
             />

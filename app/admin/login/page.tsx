@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -53,8 +54,10 @@ export default function AdminLoginPage() {
             <ArrowLeft className="w-4 h-4" />
             <span>Web Utama</span>
           </Link>
-          <img
+          <Image
             src="/logo.png"
+            width={48}
+            height={48}
             alt="Logo HIMAPEBSI"
             className="w-12 h-12 object-contain mx-auto mb-3"
           />

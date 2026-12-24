@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import { cache, Suspense } from "react";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
@@ -124,8 +125,10 @@ async function ArticleContent({ slug }: { slug: string }) {
 
       {article.cover_image_url && (
         <div className="rounded-3xl overflow-hidden border border-stone-200 shadow-md bg-stone-100">
-          <img
+          <Image
             src={article.cover_image_url}
+            width={1200}
+            height={630}
             alt={article.title}
             className="w-full max-h-[500px] object-cover mx-auto block"
           />

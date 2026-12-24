@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { connection } from "next/server";
@@ -132,8 +133,8 @@ export default async function HomePage() {
               return (
                 <div key={art.id} className="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group">
                   {art.cover_image_url && (
-                    <div className="overflow-hidden h-48 bg-stone-100">
-                      <img src={art.cover_image_url} alt={art.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    <div className="relative overflow-hidden h-48 bg-stone-100">
+                      <Image src={art.cover_image_url} alt={art.title} fill className="object-cover group-hover:scale-105 transition-transform duration-300" />
                     </div>
                   )}
                   <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
