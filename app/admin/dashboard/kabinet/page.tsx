@@ -260,7 +260,7 @@ export default function AdminKabinetPage() {
                 value={cabinet.nama_kabinet}
                 onChange={(e) => setCabinet({ ...cabinet, nama_kabinet: e.target.value })}
                 placeholder="Contoh: Kabinet Arunika Cita"
-                className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
+                className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
               />
             </div>
             <div>
@@ -271,7 +271,7 @@ export default function AdminKabinetPage() {
                 value={cabinet.periode}
                 onChange={(e) => setCabinet({ ...cabinet, periode: e.target.value })}
                 placeholder="2025/2026"
-                className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
+                className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
               />
             </div>
           </div>
@@ -282,7 +282,7 @@ export default function AdminKabinetPage() {
               type="file"
               accept="image/*"
               onChange={(e) => e.target.files && setLogoFile(e.target.files[0])}
-              className="w-full text-xs text-stone-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200"
+              className="w-full text-xs text-stone-900 bg-white placeholder:text-stone-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200"
             />
           </div>
 
@@ -293,7 +293,7 @@ export default function AdminKabinetPage() {
               value={cabinet.visi}
               onChange={(e) => setCabinet({ ...cabinet, visi: e.target.value })}
               placeholder="Tuliskan visi kabinet..."
-              className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
+              className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
             />
           </div>
 
@@ -304,7 +304,7 @@ export default function AdminKabinetPage() {
               value={cabinet.misi}
               onChange={(e) => setCabinet({ ...cabinet, misi: e.target.value })}
               placeholder="Tuliskan misi kabinet..."
-              className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
+              className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
             />
           </div>
 
@@ -337,7 +337,7 @@ export default function AdminKabinetPage() {
                 value={namaLengkap}
                 onChange={(e) => setNamaLengkap(e.target.value)}
                 placeholder="Nama Pengurus"
-                className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
+                className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
               />
             </div>
             <div>
@@ -348,7 +348,7 @@ export default function AdminKabinetPage() {
                 value={jabatan}
                 onChange={(e) => setJabatan(e.target.value)}
                 placeholder="Ketua Umum / Sekretaris / Anggota"
-                className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
+                className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
               />
             </div>
             <div>
@@ -359,7 +359,7 @@ export default function AdminKabinetPage() {
                 value={divisi}
                 onChange={(e) => setDivisi(e.target.value)}
                 placeholder="BPH / Kominfo / Pendidikan"
-                className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
+                className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
               />
             </div>
           </div>
@@ -371,7 +371,7 @@ export default function AdminKabinetPage() {
                 type="file"
                 accept="image/*"
                 onChange={(e) => e.target.files && setFotoFile(e.target.files[0])}
-                className="w-full text-xs text-stone-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200"
+                className="w-full text-xs text-stone-900 bg-white placeholder:text-stone-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200"
               />
             </div>
             <div>
@@ -381,7 +381,7 @@ export default function AdminKabinetPage() {
                 value={fotoUrlInput}
                 onChange={(e) => setFotoUrlInput(e.target.value)}
                 placeholder="https://..."
-                className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
+                className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
               />
             </div>
           </div>

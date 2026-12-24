@@ -152,7 +152,7 @@ export default function TambahArtikelPage() {
               value={title}
               onChange={(e) => generateSlug(e.target.value)}
               placeholder="Masukkan judul artikel..."
-              className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
+              className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
             />
           </div>
 
@@ -163,7 +163,7 @@ export default function TambahArtikelPage() {
               required
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
-              className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl bg-stone-50 font-mono focus:ring-2 focus:ring-amber-800 focus:outline-none"
+              className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl font-mono focus:ring-2 focus:ring-amber-800 focus:outline-none"
             />
           </div>
 
@@ -173,7 +173,7 @@ export default function TambahArtikelPage() {
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as "draft" | "published")}
-                className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
+                className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
               >
                 <option value="published">Published (Tampil di Web)</option>
                 <option value="draft">Draft (Disimpan Saja)</option>
@@ -186,7 +186,7 @@ export default function TambahArtikelPage() {
                 type="file"
                 accept="image/*"
                 onChange={handleImageChange}
-                className="w-full text-xs text-stone-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200"
+                className="w-full text-xs text-stone-900 bg-white placeholder:text-stone-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200"
               />
             </div>
           </div>
@@ -200,7 +200,7 @@ export default function TambahArtikelPage() {
               value={coverImageUrlInput}
               onChange={(e) => setCoverImageUrlInput(e.target.value)}
               placeholder="https://..."
-              className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
+              className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
             />
           </div>
 
@@ -212,7 +212,7 @@ export default function TambahArtikelPage() {
               value={excerpt}
               onChange={(e) => setExcerpt(e.target.value)}
               placeholder="Tuliskan 1-2 kalimat ringkasan artikel..."
-              className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
+              className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
             />
           </div>
 
@@ -224,7 +224,7 @@ export default function TambahArtikelPage() {
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Tuliskan isi lengkap artikel di sini..."
-              className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
+              className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
             />
           </div>
 

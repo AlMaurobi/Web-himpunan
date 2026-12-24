@@ -157,7 +157,7 @@ function EditArtikelForm() {
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
+              className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
             />
           </div>
 
@@ -168,7 +168,7 @@ function EditArtikelForm() {
               required
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
-              className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl bg-stone-50 font-mono focus:ring-2 focus:ring-amber-800 focus:outline-none"
+              className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl font-mono focus:ring-2 focus:ring-amber-800 focus:outline-none"
             />
           </div>
 
@@ -178,7 +178,7 @@ function EditArtikelForm() {
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as "draft" | "published")}
-                className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
+                className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
               >
                 <option value="published">Published</option>
                 <option value="draft">Draft</option>
@@ -191,7 +191,7 @@ function EditArtikelForm() {
                 type="file"
                 accept="image/*"
                 onChange={(e) => e.target.files && setNewCoverFile(e.target.files[0])}
-                className="w-full text-xs text-stone-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200"
+                className="w-full text-xs text-stone-900 bg-white placeholder:text-stone-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200"
               />
             </div>
           </div>
@@ -203,7 +203,7 @@ function EditArtikelForm() {
               required
               value={excerpt}
               onChange={(e) => setExcerpt(e.target.value)}
-              className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
+              className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
             />
           </div>
 
@@ -214,7 +214,7 @@ function EditArtikelForm() {
               required
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
+              className="w-full px-3.5 py-2 text-xs text-stone-900 bg-white placeholder:text-stone-400 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
             />
           </div>
 

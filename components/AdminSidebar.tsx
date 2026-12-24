@@ -70,12 +70,12 @@ export default function AdminSidebar() {
       )}
 
       <aside
-        className={`fixed md:static top-0 left-0 bottom-0 z-50 w-64 bg-[#2A1810] text-amber-100 min-h-screen p-4 flex flex-col justify-between border-r border-amber-900/40 shrink-0 transition-transform duration-300 ease-in-out ${
+        className={`fixed md:static inset-y-0 left-0 z-50 w-64 bg-[#2A1810] text-amber-100 h-dvh overflow-y-auto md:h-auto md:min-h-screen p-4 flex flex-col justify-between border-r border-amber-900/40 shrink-0 transition-transform duration-300 ease-in-out ${
           isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         }`}
       >
-        <div className="space-y-6">
-          <div className="flex items-center justify-between px-2 py-3 border-b border-amber-900/50">
+        <div className="flex flex-col flex-1 min-h-0 space-y-6">
+          <div className="flex items-center justify-between px-2 py-3 border-b border-amber-900/50 shrink-0">
             <div className="flex items-center gap-3">
               <Image
                 src="/logo.png"
@@ -97,7 +97,7 @@ export default function AdminSidebar() {
             </button>
           </div>
 
-          <nav className="space-y-1">
+          <nav className="flex-1 overflow-y-auto space-y-1 pr-1">
             {menuItems.map((item) => {
               const Icon = item.icon;
               const isActive =
@@ -124,7 +124,7 @@ export default function AdminSidebar() {
           </nav>
         </div>
 
-        <div className="pt-4 border-t border-amber-900/50 space-y-1">
+        <div className="pt-4 border-t border-amber-900/50 space-y-1 shrink-0">
           <Link
             href="/"
             onClick={() => setIsOpen(false)}
