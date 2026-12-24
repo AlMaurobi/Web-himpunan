@@ -25,6 +25,14 @@ const getPublishedArticleBySlug = cache(async (slug: string) => {
   return article;
 });
 
+function detectImageMimeType(url: string): string | undefined {
+  const cleanPath = url.split(/[?#]/)[0].toLowerCase();
+  if (cleanPath.endsWith(".webp")) return "image/webp";
+  if (cleanPath.endsWith(".png")) return "image/png";
+  if (cleanPath.endsWith(".jpg") || cleanPath.endsWith(".jpeg")) return "image/jpeg";
+  return undefined;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -41,35 +49,36 @@ export async function generateMetadata({
 
   const baseUrl = "https://web-himapebsi.vercel.app";
   const articleUrl = `${baseUrl}/berita/${slug}`;
+  const description = (article.excerpt ?? "").trim();
+  const coverUrl = (article.cover_image_url ?? "").trim();
+  const ogImageUrl = coverUrl || `${baseUrl}/logo.png`;
+  const ogImageType = detectImageMimeType(ogImageUrl);
 
   return {
     metadataBase: new URL(baseUrl),
     title: `${article.title} | HIMAPEBSI UTM`,
-    description: article.excerpt,
+    description,
     openGraph: {
       title: article.title,
-      description: article.excerpt,
+      description,
       url: articleUrl,
       siteName: "HIMAPEBSI & Prodi PBSI UTM",
       locale: "id_ID",
       type: "article",
-      images: article.cover_image_url
-        ? [
-            {
-              url: article.cover_image_url,
-              secureUrl: article.cover_image_url,
-              width: 1200,
-              height: 630,
-              alt: article.title,
-            },
-          ]
-        : [],
+      images: [
+        {
+          url: ogImageUrl,
+          secureUrl: ogImageUrl,
+          ...(ogImageType ? { type: ogImageType } : {}),
+          alt: article.title,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: article.title,
-      description: article.excerpt,
-      images: article.cover_image_url ? [article.cover_image_url] : [],
+      description,
+      images: [ogImageUrl],
     },
   };
 }

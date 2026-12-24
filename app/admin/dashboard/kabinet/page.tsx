@@ -108,7 +108,7 @@ export default function AdminKabinetPage() {
       let finalLogoUrl = cabinet.logo_url;
 
       if (logoFile) {
-        const compressedBlob = await compressImage(logoFile);
+        const compressedBlob = await compressImage(logoFile, "image/webp");
         const fileName = `cabinet-logo-${Date.now()}.webp`;
 
         const { error: uploadError } = await supabase.storage
@@ -160,7 +160,7 @@ export default function AdminKabinetPage() {
       let finalFotoUrl = fotoUrlInput;
 
       if (fotoFile) {
-        const compressedBlob = await compressImage(fotoFile);
+        const compressedBlob = await compressImage(fotoFile, "image/webp");
         const fileName = `member-${Date.now()}.webp`;
 
         const { error: uploadError } = await supabase.storage

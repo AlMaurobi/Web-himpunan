@@ -68,12 +68,18 @@ function EditArtikelForm() {
       if (newCoverFile) {
         setUploading(true);
         const compressedBlob = await compressImage(newCoverFile);
-        const fileName = `article-${Date.now()}.webp`;
+        const ext =
+          compressedBlob.type === "image/webp"
+            ? "webp"
+            : compressedBlob.type === "image/png"
+              ? "png"
+              : "jpg";
+        const fileName = `article-${Date.now()}.${ext}`;
 
         const { error: uploadError } = await supabase.storage
           .from("posters")
           .upload(fileName, compressedBlob, {
-            contentType: "image/webp",
+            contentType: compressedBlob.type || "image/jpeg",
             upsert: true,
           });
 

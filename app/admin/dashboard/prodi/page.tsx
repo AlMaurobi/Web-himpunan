@@ -92,7 +92,7 @@ export default function AdminProdiPage() {
 
       if (fotoFile) {
         setUploading(true);
-        const compressedBlob = await compressImage(fotoFile);
+        const compressedBlob = await compressImage(fotoFile, "image/webp");
         const fileName = `kaprodi-${Date.now()}.webp`;
 
         const { error: uploadError } = await supabase.storage

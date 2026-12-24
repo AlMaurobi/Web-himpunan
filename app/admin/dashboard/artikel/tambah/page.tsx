@@ -66,12 +66,18 @@ export default function TambahArtikelPage() {
       if (coverImageFile) {
         setUploading(true);
         const compressedBlob = await compressImage(coverImageFile);
-        const fileName = `article-${Date.now()}.webp`;
+        const ext =
+          compressedBlob.type === "image/webp"
+            ? "webp"
+            : compressedBlob.type === "image/png"
+              ? "png"
+              : "jpg";
+        const fileName = `article-${Date.now()}.${ext}`;
 
         const { error: uploadError } = await supabase.storage
           .from("posters")
           .upload(fileName, compressedBlob, {
-            contentType: "image/webp",
+            contentType: compressedBlob.type || "image/jpeg",
             upsert: true,
           });
 
@@ -133,7 +139,7 @@ export default function TambahArtikelPage() {
             <FileText className="w-5 h-5 text-amber-800" /> Buat Artikel Baru
           </h1>
           <p className="text-xs text-stone-500">
-            Foto sampul akan dikompresi otomatis ke format WebP hemat penyimpanan.
+            Foto sampul akan dikompresi otomatis ke format JPEG agar kompatibel dengan pratinjau WhatsApp & media sosial.
           </p>
         </div>
 
@@ -175,7 +181,7 @@ export default function TambahArtikelPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-stone-700 mb-1">Unggah Cover (Kompresi WebP)</label>
+              <label className="block text-xs font-bold text-stone-700 mb-1">Unggah Cover (Kompresi JPEG)</label>
               <input
                 type="file"
                 accept="image/*"

@@ -1,11 +1,14 @@
 ﻿import imageCompression from "browser-image-compression";
 
-export async function compressImage(file: File): Promise<File> {
+export async function compressImage(
+  file: File,
+  fileType: "image/jpeg" | "image/webp" = "image/jpeg"
+): Promise<File> {
   const options = {
     maxSizeMB: 0.5, // Maksimal ukuran 500 KB
     maxWidthOrHeight: 1200, // Maksimal lebar/tinggi 1200px
     useWebWorker: true,
-    fileType: "image/webp",
+    fileType,
   };
 
   try {

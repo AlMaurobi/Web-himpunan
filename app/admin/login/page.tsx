@@ -1,24 +1,30 @@
 "use client";
 import Image from "next/image";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Lock, Mail, KeyRound, Loader2, ArrowLeft, ShieldCheck } from "lucide-react";
 
-export default function AdminLoginPage() {
+function AdminLoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [dismissUnauthorized, setDismissUnauthorized] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const supabase = createClient();
+
+  const isUnauthorized =
+    !dismissUnauthorized && searchParams.get("error") === "unauthorized";
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setErrorMsg(null);
+    setDismissUnauthorized(true);
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -70,6 +76,13 @@ export default function AdminLoginPage() {
         </div>
 
         <div className="p-6 md:p-8 space-y-6">
+          {isUnauthorized && !errorMsg && (
+            <div className="p-3 bg-amber-50 border border-amber-300 rounded-xl text-xs text-amber-900 font-medium flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 shrink-0 text-amber-700" />
+              <span>Akun Anda tidak memiliki akses admin. Silakan login menggunakan akun admin yang terdaftar.</span>
+            </div>
+          )}
+
           {errorMsg && (
             <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-medium flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 shrink-0 text-rose-600" />
@@ -134,5 +147,19 @@ export default function AdminLoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#1F120B] flex items-center justify-center p-4">
+          <Loader2 className="w-6 h-6 animate-spin text-amber-200" />
+        </div>
+      }
+    >
+      <AdminLoginForm />
+    </Suspense>
   );
 }
