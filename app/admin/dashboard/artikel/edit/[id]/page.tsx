@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useParams } from "next/navigation";
@@ -20,6 +20,7 @@ function EditArtikelForm() {
   const [excerpt, setExcerpt] = useState("");
   const [content, setContent] = useState("");
   const [status, setStatus] = useState<"draft" | "published">("published");
+  const [existingPublishedAt, setExistingPublishedAt] = useState<string | null>(null);
   const [coverImageUrl, setCoverImageUrl] = useState("");
   const [newCoverFile, setNewCoverFile] = useState<File | null>(null);
 
@@ -42,17 +43,19 @@ function EditArtikelForm() {
           setSlug(data.slug || "");
           setExcerpt(data.excerpt || "");
           setContent(data.content || "");
-          setStatus(data.status || "published");
+          setStatus(data.status === "draft" ? "draft" : "published");
+          setExistingPublishedAt(data.published_at || null);
           setCoverImageUrl(data.cover_image_url || "");
         }
-      } catch (err: any) {
-        alert("Gagal memuat artikel: " + err.message);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : "Terjadi kesalahan tidak diketahui";
+        alert("Gagal memuat artikel: " + message);
       } finally {
         setLoading(false);
       }
     }
     fetchArticle();
-  }, [id]);
+  }, [id, supabase]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,6 +86,9 @@ function EditArtikelForm() {
         finalCoverUrl = publicUrlData.publicUrl;
       }
 
+      const nextPublishedAt =
+        status === "published" ? existingPublishedAt || new Date().toISOString() : null;
+
       const { error } = await supabase
         .from("articles")
         .update({
@@ -92,7 +98,7 @@ function EditArtikelForm() {
           content,
           cover_image_url: finalCoverUrl,
           status,
-          published_at: status === "published" ? new Date().toISOString() : null,
+          published_at: nextPublishedAt,
           updated_at: new Date().toISOString(),
         })
         .eq("id", id);
@@ -102,8 +108,9 @@ function EditArtikelForm() {
       alert("Artikel berhasil diperbarui!");
       router.push("/admin/dashboard/artikel");
       router.refresh();
-    } catch (err: any) {
-      alert("Gagal memperbarui artikel: " + err.message);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Terjadi kesalahan tidak diketahui";
+      alert("Gagal memperbarui artikel: " + message);
     } finally {
       setSaving(false);
       setUploading(false);
@@ -164,7 +171,7 @@ function EditArtikelForm() {
               <label className="block text-xs font-bold text-stone-700 mb-1">Status Publikasi</label>
               <select
                 value={status}
-                onChange={(e: any) => setStatus(e.target.value)}
+                onChange={(e) => setStatus(e.target.value as "draft" | "published")}
                 className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
               >
                 <option value="published">Published</option>

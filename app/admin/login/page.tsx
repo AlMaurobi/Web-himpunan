@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -31,10 +31,12 @@ export default function AdminLoginPage() {
         router.push("/admin/dashboard");
         router.refresh();
       }
-    } catch (err: any) {
-      setErrorMsg(
-        err.message || "Gagal masuk. Periksa kembali email dan kata sandi Anda."
-      );
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Gagal masuk. Periksa kembali email dan kata sandi Anda.";
+      setErrorMsg(message);
     } finally {
       setLoading(false);
     }

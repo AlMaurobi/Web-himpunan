@@ -1,9 +1,26 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { ArrowLeft, Save, GraduationCap, Upload, Loader2 } from "lucide-react";
+import { ArrowLeft, Save, GraduationCap, Loader2 } from "lucide-react";
+
+function formatMisiToText(misi: unknown): string {
+  if (Array.isArray(misi)) {
+    return misi.map((item) => String(item).trim()).filter(Boolean).join("\n");
+  }
+  if (typeof misi === "string") {
+    return misi;
+  }
+  return "";
+}
+
+function parseMisiToArray(misiText: string): string[] {
+  return misiText
+    .split(/\r?\n/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
 
 export default function AdminProdiPage() {
   const [loading, setLoading] = useState(true);
@@ -33,7 +50,7 @@ export default function AdminProdiPage() {
             id: data.id || 1,
             sejarah: data.sejarah || "",
             visi: data.visi || "",
-            misi: data.misi || "",
+            misi: formatMisiToText(data.misi),
             akreditasi: data.akreditasi || "A",
             nama_kaprodi: data.nama_kaprodi || "",
             foto_kaprodi_url: data.foto_kaprodi_url || "",
@@ -46,20 +63,26 @@ export default function AdminProdiPage() {
       }
     }
     fetchProdi();
-  }, []);
+  }, [supabase]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
+      const payload = {
+        ...formData,
+        misi: parseMisiToArray(formData.misi),
+      };
+
       const { error } = await supabase
         .from("prodi_profile")
-        .upsert(formData);
+        .upsert(payload);
 
       if (error) throw error;
       alert("Profil Prodi berhasil diperbarui!");
-    } catch (err: any) {
-      alert("Gagal menyimpan: " + err.message);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Terjadi kesalahan tidak diketahui";
+      alert("Gagal menyimpan: " + message);
     } finally {
       setSaving(false);
     }
@@ -153,13 +176,15 @@ export default function AdminProdiPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-stone-700 mb-1">Misi Prodi</label>
+            <label className="block text-xs font-bold text-stone-700 mb-1">
+              Misi Prodi <span className="font-normal text-stone-500">(satu poin per baris)</span>
+            </label>
             <textarea
-              rows={4}
+              rows={5}
               value={formData.misi}
               onChange={(e) => setFormData({ ...formData, misi: e.target.value })}
               className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
-              placeholder="Tuliskan misi..."
+              placeholder={"Menyelenggarakan pendidikan berkualitas...\nMelaksanakan penelitian inovatif...\nMengabdi kepada masyarakat..."}
             />
           </div>
 

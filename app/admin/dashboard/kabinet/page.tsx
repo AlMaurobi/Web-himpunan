@@ -1,17 +1,36 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { compressImage } from "@/lib/utils/image-compressor";
-import { ArrowLeft, Save, Users, Plus, Trash2, Loader2, Upload } from "lucide-react";
+import { ArrowLeft, Save, Users, Plus, Trash2, Loader2 } from "lucide-react";
+
+interface MemberRow {
+  id: number | string;
+  nama_lengkap?: string;
+  name?: string;
+  jabatan?: string;
+  position?: string;
+  divisi?: string;
+  foto_url?: string | null;
+  image_url?: string | null;
+}
+
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
 
 export default function AdminKabinetPage() {
   const [loading, setLoading] = useState(true);
   const [savingCabinet, setSavingCabinet] = useState(false);
   const [savingMember, setSavingMember] = useState(false);
 
-  // Data Kabinet
   const [cabinet, setCabinet] = useState({
     id: 1,
     periode: "2025/2026",
@@ -22,11 +41,8 @@ export default function AdminKabinetPage() {
     is_active: true,
   });
   const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [members, setMembers] = useState<MemberRow[]>([]);
 
-  // Data Members
-  const [members, setMembers] = useState<any[]>([]);
-
-  // Form Member Baru
   const [namaLengkap, setNamaLengkap] = useState("");
   const [jabatan, setJabatan] = useState("");
   const [divisi, setDivisi] = useState("BPH");
@@ -35,46 +51,55 @@ export default function AdminKabinetPage() {
 
   const supabase = createClient();
 
-  const fetchData = async () => {
-    try {
-      // Fetch Kabinet Aktif
-      const { data: cabData } = await supabase
-        .from("cabinets")
-        .select("*")
-        .eq("is_active", true)
-        .single();
-
-      if (cabData) {
-        setCabinet({
-          id: cabData.id || 1,
-          periode: cabData.periode || "2025/2026",
-          nama_kabinet: cabData.nama_kabinet || "",
-          visi: cabData.visi || "",
-          misi: cabData.misi || "",
-          logo_url: cabData.logo_url || cabData.foto_url || "",
-          is_active: true,
-        });
-      }
-
-      // Fetch Members
-      const { data: memData } = await supabase
-        .from("members")
-        .select("*")
-        .order("id", { ascending: true });
-
-      if (memData) setMembers(memData);
-    } catch (err: any) {
-      console.error("Gagal memuat data kabinet:", err.message);
-    } finally {
-      setLoading(false);
-    }
+  const reloadMembers = async (cabinetId: number) => {
+    const { data: memData } = await supabase
+      .from("members")
+      .select("*")
+      .eq("cabinet_id", cabinetId)
+      .order("id", { ascending: true });
+    if (memData) setMembers(memData as MemberRow[]);
   };
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    async function loadInitialData() {
+      try {
+        const { data: cabData } = await supabase
+          .from("cabinets")
+          .select("*")
+          .eq("is_active", true)
+          .single();
 
-  // Simpan Informasi Kabinet + Logo
+        const activeId = cabData?.id || 1;
+        if (cabData) {
+          setCabinet({
+            id: activeId,
+            periode: cabData.periode || "2025/2026",
+            nama_kabinet: cabData.nama_kabinet || "",
+            visi: cabData.visi || "",
+            misi: cabData.misi || "",
+            logo_url: cabData.logo_url || cabData.foto_url || "",
+            is_active: true,
+          });
+        }
+
+        const { data: memData } = await supabase
+          .from("members")
+          .select("*")
+          .eq("cabinet_id", activeId)
+          .order("id", { ascending: true });
+
+        if (memData) setMembers(memData as MemberRow[]);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : "Terjadi kesalahan";
+        console.error("Gagal memuat data kabinet:", message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadInitialData();
+  }, [supabase]);
+
   const handleSaveCabinet = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingCabinet(true);
@@ -109,18 +134,23 @@ export default function AdminKabinetPage() {
       if (error) throw error;
       setCabinet((prev) => ({ ...prev, logo_url: finalLogoUrl }));
       alert("Data & Logo Kabinet berhasil diperbarui!");
-    } catch (err: any) {
-      alert("Gagal menyimpan kabinet: " + err.message);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Terjadi kesalahan";
+      alert("Gagal menyimpan kabinet: " + message);
     } finally {
       setSavingCabinet(false);
     }
   };
 
-  // Tambah Member / Pengurus Baru
   const handleAddMember = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!namaLengkap || !jabatan) {
       alert("Harap isi Nama Lengkap dan Jabatan.");
+      return;
+    }
+
+    if (fotoUrlInput && !fotoFile && !isValidHttpUrl(fotoUrlInput)) {
+      alert("URL Foto eksternal harus diawali https:// atau http://");
       return;
     }
 
@@ -169,20 +199,20 @@ export default function AdminKabinetPage() {
       setJabatan("");
       setFotoUrlInput("");
       setFotoFile(null);
-      fetchData();
-    } catch (err: any) {
-      alert("Gagal menambah pengurus: " + err.message);
+      await reloadMembers(cabinet.id || 1);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Terjadi kesalahan";
+      alert("Gagal menambah pengurus: " + message);
     } finally {
       setSavingMember(false);
     }
   };
 
-  // Hapus Member
-  const handleDeleteMember = async (id: number, name: string) => {
+  const handleDeleteMember = async (id: number | string, name: string) => {
     if (!confirm(`Hapus pengurus "${name}"?`)) return;
     const { error } = await supabase.from("members").delete().eq("id", id);
     if (!error) {
-      setMembers(members.filter((m) => m.id !== id));
+      setMembers((prev) => prev.filter((m) => m.id !== id));
       alert("Pengurus berhasil dihapus.");
     } else {
       alert("Gagal menghapus: " + error.message);
@@ -211,7 +241,6 @@ export default function AdminKabinetPage() {
         </span>
       </div>
 
-      {/* SECTION 1: INFORMASI KABINET */}
       <div className="bg-white p-6 md:p-8 rounded-2xl border border-stone-200 shadow-2xs space-y-6">
         <div className="border-b pb-4">
           <h1 className="text-lg font-bold text-stone-900 flex items-center gap-2">
@@ -289,7 +318,6 @@ export default function AdminKabinetPage() {
         </form>
       </div>
 
-      {/* SECTION 2: KELOLA ANGGOTA PENGURUS */}
       <div className="bg-white p-6 md:p-8 rounded-2xl border border-stone-200 shadow-2xs space-y-6">
         <div className="border-b pb-4">
           <h2 className="text-base font-bold text-stone-900 flex items-center gap-2">
@@ -367,7 +395,6 @@ export default function AdminKabinetPage() {
           </button>
         </form>
 
-        {/* DAFTAR ANGGOTA */}
         <div className="pt-6 border-t border-stone-200 space-y-3">
           <h3 className="text-xs font-bold text-stone-800 uppercase tracking-wider">
             Daftar Anggota Terdaftar ({members.length})
@@ -384,8 +411,8 @@ export default function AdminKabinetPage() {
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <img
-                      src={m.foto_url || m.image_url}
-                      alt={m.nama_lengkap || m.name}
+                      src={m.foto_url || m.image_url || "/logo.png"}
+                      alt={m.nama_lengkap || m.name || "Pengurus"}
                       className="w-9 h-9 rounded-full object-cover shrink-0 border border-amber-800/30"
                     />
                     <div className="min-w-0">
@@ -394,7 +421,7 @@ export default function AdminKabinetPage() {
                     </div>
                   </div>
                   <button
-                    onClick={() => handleDeleteMember(m.id, m.nama_lengkap || m.name)}
+                    onClick={() => handleDeleteMember(m.id, m.nama_lengkap || m.name || "Pengurus")}
                     className="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all shrink-0"
                     title="Hapus"
                   >

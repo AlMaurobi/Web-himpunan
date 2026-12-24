@@ -1,40 +1,49 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Plus, Edit, Trash2, ArrowLeft, FileText, Loader2, Eye } from "lucide-react";
 
+interface ArticleItem {
+  id: string;
+  title: string;
+  slug: string;
+  status: "draft" | "published" | string;
+  created_at: string;
+}
+
 export default function AdminArticlesPage() {
-  const [articles, setArticles] = useState<any[]>([]);
+  const [articles, setArticles] = useState<ArticleItem[]>([]);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
 
-  const fetchArticles = async () => {
-    try {
-      const { data, error } = await supabase
-        .from("articles")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      if (data) setArticles(data);
-    } catch (err: any) {
-      console.error("Gagal memuat artikel:", err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
+    async function fetchArticles() {
+      try {
+        const { data, error } = await supabase
+          .from("articles")
+          .select("id, title, slug, status, created_at")
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+        if (data) setArticles(data as ArticleItem[]);
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : "Terjadi kesalahan";
+        console.error("Gagal memuat artikel:", message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
     fetchArticles();
-  }, []);
+  }, [supabase]);
 
   const handleDelete = async (id: string, title: string) => {
     if (!confirm(`Hapus artikel "${title}"?`)) return;
     const { error } = await supabase.from("articles").delete().eq("id", id);
     if (!error) {
-      setArticles(articles.filter((a) => a.id !== id));
+      setArticles((prev) => prev.filter((a) => a.id !== id));
       alert("Artikel berhasil dihapus.");
     } else {
       alert("Gagal menghapus: " + error.message);

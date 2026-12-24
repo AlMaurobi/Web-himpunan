@@ -1,19 +1,31 @@
-﻿import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { connection } from "next/server";
 import { Building2, Award, CheckCircle2, UserCheck } from "lucide-react";
 
 export const instant = false;
+
+function normalizeMisi(misi: unknown): string[] {
+  if (Array.isArray(misi)) {
+    return misi.map((item) => String(item).trim()).filter(Boolean);
+  }
+  if (typeof misi === "string") {
+    return misi
+      .split(/\r?\n/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
 
 export default async function ProdiPublicPage() {
   await connection();
   const supabase = await createClient();
 
   const { data: prodi } = await supabase.from("prodi_profile").select("*").limit(1).single();
+  const misiList = normalizeMisi(prodi?.misi);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-stone-800">
-      
-
       <main className="flex-1 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12 w-full">
         {/* Header */}
         <div className="text-center space-y-4">
@@ -32,7 +44,7 @@ export default async function ProdiPublicPage() {
             {prodi?.foto_kaprodi_url ? (
               <img
                 src={prodi.foto_kaprodi_url}
-                alt={prodi.nama_kaprodi}
+                alt={prodi.nama_kaprodi || "Kepala Program Studi"}
                 className="w-32 h-32 rounded-2xl object-cover mx-auto border-2 border-amber-700/30 shadow-md"
               />
             ) : (
@@ -67,8 +79,8 @@ export default async function ProdiPublicPage() {
           <div className="bg-white border border-stone-200 rounded-2xl p-6 space-y-3 shadow-sm">
             <h3 className="text-lg font-bold text-emerald-900">Misi Program Studi</h3>
             <ul className="space-y-2 text-stone-700 text-sm">
-              {Array.isArray(prodi?.misi) && prodi.misi.length > 0 ? (
-                prodi.misi.map((m: string, idx: number) => (
+              {misiList.length > 0 ? (
+                misiList.map((m, idx) => (
                   <li key={idx} className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                     <span>{m}</span>
@@ -81,9 +93,6 @@ export default async function ProdiPublicPage() {
           </div>
         </div>
       </main>
-
-      
     </div>
   );
 }
-

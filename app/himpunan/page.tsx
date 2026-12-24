@@ -1,8 +1,16 @@
-﻿import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { connection } from "next/server";
 import { Users, Award } from "lucide-react";
 
 export const instant = false;
+
+interface MemberItem {
+  id: string;
+  nama_lengkap: string;
+  jabatan: string;
+  divisi: string;
+  foto_url: string | null;
+}
 
 export default async function HimpunanPublicPage() {
   await connection();
@@ -10,20 +18,18 @@ export default async function HimpunanPublicPage() {
 
   const { data: cabinet } = await supabase.from("cabinets").select("*").eq("is_active", true).limit(1).single();
 
-  let members: any[] = [];
+  let members: MemberItem[] = [];
   if (cabinet?.id) {
     const { data: mData } = await supabase
       .from("members")
-      .select("*")
+      .select("id, nama_lengkap, jabatan, divisi, foto_url")
       .eq("cabinet_id", cabinet.id)
       .order("urutan", { ascending: true });
-    if (mData) members = mData;
+    if (mData) members = mData as MemberItem[];
   }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-stone-800">
-      
-
       <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12 w-full">
         {/* Header Kabinet */}
         <div className="text-center space-y-4 max-w-3xl mx-auto">
@@ -70,9 +76,6 @@ export default async function HimpunanPublicPage() {
           )}
         </div>
       </main>
-
-      
     </div>
   );
 }
-

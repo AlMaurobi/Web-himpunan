@@ -1,12 +1,28 @@
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
+import { cache, Suspense } from "react";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Calendar, Tag } from "lucide-react";
-import { Suspense } from "react";
 import ShareButton from "@/components/ShareButton";
 
 export const instant = false;
+
+const getPublishedArticleBySlug = cache(async (slug: string) => {
+  const supabase = createSupabaseClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
+
+  const { data: article } = await supabase
+    .from("articles")
+    .select("title, slug, excerpt, content, cover_image_url, published_at, created_at, categories(nama)")
+    .eq("slug", slug)
+    .eq("status", "published")
+    .single();
+
+  return article;
+});
 
 export async function generateMetadata({
   params,
@@ -14,13 +30,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = await createClient();
-
-  const { data: article } = await supabase
-    .from("articles")
-    .select("title, excerpt, cover_image_url")
-    .eq("slug", slug)
-    .single();
+  const article = await getPublishedArticleBySlug(slug);
 
   if (!article) {
     return {
@@ -28,9 +38,11 @@ export async function generateMetadata({
     };
   }
 
-  const articleUrl = `https://web-himapebsi.vercel.app/berita/${slug}`;
+  const baseUrl = "https://web-himapebsi.vercel.app";
+  const articleUrl = `${baseUrl}/berita/${slug}`;
 
   return {
+    metadataBase: new URL(baseUrl),
     title: `${article.title} | HIMAPEBSI UTM`,
     description: article.excerpt,
     openGraph: {
@@ -38,11 +50,13 @@ export async function generateMetadata({
       description: article.excerpt,
       url: articleUrl,
       siteName: "HIMAPEBSI & Prodi PBSI UTM",
+      locale: "id_ID",
       type: "article",
       images: article.cover_image_url
         ? [
             {
               url: article.cover_image_url,
+              secureUrl: article.cover_image_url,
               width: 1200,
               height: 630,
               alt: article.title,
@@ -60,24 +74,24 @@ export async function generateMetadata({
 }
 
 async function ArticleContent({ slug }: { slug: string }) {
-  const supabase = await createClient();
-
-  const { data: article } = await supabase
-    .from("articles")
-    .select("*")
-    .eq("slug", slug)
-    .single();
+  const article = await getPublishedArticleBySlug(slug);
 
   if (!article) {
     notFound();
   }
 
-  const formattedDate = new Date(article.created_at).toLocaleDateString("id-ID", {
+  const displayDate = article.published_at || article.created_at;
+  const formattedDate = new Date(displayDate).toLocaleDateString("id-ID", {
     weekday: "long",
     year: "numeric",
     month: "long",
     day: "numeric",
   });
+
+  const categoryData = article.categories as { nama?: string } | { nama?: string }[] | null;
+  const categoryName = Array.isArray(categoryData)
+    ? categoryData[0]?.nama
+    : categoryData?.nama;
 
   return (
     <div className="space-y-6">
@@ -87,7 +101,7 @@ async function ArticleContent({ slug }: { slug: string }) {
           className="inline-flex items-center gap-2 text-xs font-semibold text-stone-600 hover:text-amber-900 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Kembalikan ke Daftar Berita</span>
+          <span>Kembali ke Daftar Berita</span>
         </Link>
       </div>
 
@@ -95,7 +109,7 @@ async function ArticleContent({ slug }: { slug: string }) {
         <div className="flex flex-wrap items-center gap-3 text-xs text-stone-500">
           <span className="inline-flex items-center gap-1 px-3 py-1 bg-amber-100 text-amber-900 rounded-full font-bold">
             <Tag className="w-3 h-3" />
-            <span>Umum</span>
+            <span>{categoryName || "Umum"}</span>
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
             <Calendar className="w-3.5 h-3.5 text-stone-400" />

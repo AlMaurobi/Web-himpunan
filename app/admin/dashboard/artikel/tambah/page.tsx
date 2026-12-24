@@ -1,11 +1,20 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { compressImage } from "@/lib/utils/image-compressor";
-import { ArrowLeft, Save, Upload, Loader2, FileText } from "lucide-react";
+import { ArrowLeft, Save, Loader2, FileText } from "lucide-react";
+
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
 
 export default function TambahArtikelPage() {
   const [title, setTitle] = useState("");
@@ -45,17 +54,21 @@ export default function TambahArtikelPage() {
       return;
     }
 
+    if (coverImageUrlInput && !coverImageFile && !isValidHttpUrl(coverImageUrlInput)) {
+      alert("URL Cover eksternal harus diawali https:// atau http://");
+      return;
+    }
+
     setSaving(true);
     try {
       let finalCoverUrl = coverImageUrlInput;
 
-      // Jika ada file gambar diunggah, lakukan kompresi WebP & upload ke Supabase Storage
       if (coverImageFile) {
         setUploading(true);
         const compressedBlob = await compressImage(coverImageFile);
         const fileName = `article-${Date.now()}.webp`;
 
-        const { data: uploadData, error: uploadError } = await supabase.storage
+        const { error: uploadError } = await supabase.storage
           .from("posters")
           .upload(fileName, compressedBlob, {
             contentType: "image/webp",
@@ -77,7 +90,6 @@ export default function TambahArtikelPage() {
         finalCoverUrl = "https://images.unsplash.com/photo-1455390582262-044cdead277a?q=80&w=800";
       }
 
-      // Insert ke tabel articles
       const { error } = await supabase.from("articles").insert([
         {
           title,
@@ -95,8 +107,9 @@ export default function TambahArtikelPage() {
       alert("Artikel berhasil ditambahkan!");
       router.push("/admin/dashboard/artikel");
       router.refresh();
-    } catch (err: any) {
-      alert("Gagal menyimpan artikel: " + err.message);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Terjadi kesalahan tidak diketahui";
+      alert("Gagal menyimpan artikel: " + message);
     } finally {
       setSaving(false);
       setUploading(false);
@@ -153,7 +166,7 @@ export default function TambahArtikelPage() {
               <label className="block text-xs font-bold text-stone-700 mb-1">Status Publikasi</label>
               <select
                 value={status}
-                onChange={(e: any) => setStatus(e.target.value)}
+                onChange={(e) => setStatus(e.target.value as "draft" | "published")}
                 className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
               >
                 <option value="published">Published (Tampil di Web)</option>

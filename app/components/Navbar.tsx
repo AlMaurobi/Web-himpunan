@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -29,9 +29,6 @@ export default function Navbar() {
               src="/logo.png"
               alt="Logo HIMAPEBSI"
               className="w-10 h-10 object-contain shrink-0 group-hover:scale-105 transition-transform"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = "/logo-hima.png";
-              }}
             />
             <div>
               <span className="font-bold text-white text-base leading-tight block tracking-wide">

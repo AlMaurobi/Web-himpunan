@@ -1,12 +1,20 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { FileText, Plus, Edit, Trash2, GraduationCap, Users, ArrowUpRight } from "lucide-react";
 
+interface ArticleRow {
+  id: string;
+  title: string;
+  status: "draft" | "published" | string;
+  created_at: string;
+  published_at: string | null;
+}
+
 export default function AdminDashboardPage() {
-  const [articlesList, setArticlesList] = useState<any[]>([]);
+  const [articlesList, setArticlesList] = useState<ArticleRow[]>([]);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
 
@@ -15,9 +23,9 @@ export default function AdminDashboardPage() {
       try {
         const { data } = await supabase
           .from("articles")
-          .select("*")
-          .order("id", { ascending: false });
-        if (data) setArticlesList(data);
+          .select("id, title, status, created_at, published_at")
+          .order("created_at", { ascending: false });
+        if (data) setArticlesList(data as ArticleRow[]);
       } catch (err) {
         console.error("Gagal memuat artikel:", err);
       } finally {
@@ -25,13 +33,13 @@ export default function AdminDashboardPage() {
       }
     }
     fetchArticles();
-  }, []);
+  }, [supabase]);
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (id: string) => {
     if (!confirm("Apakah Anda yakin ingin menghapus artikel ini?")) return;
     const { error } = await supabase.from("articles").delete().eq("id", id);
     if (!error) {
-      setArticlesList(articlesList.filter((a) => a.id !== id));
+      setArticlesList((prev) => prev.filter((a) => a.id !== id));
       alert("Artikel berhasil dihapus.");
     } else {
       alert("Gagal menghapus: " + error.message);
@@ -109,10 +117,16 @@ export default function AdminDashboardPage() {
             {articlesList.map((item) => (
               <div key={item.id} className="py-3 flex items-center justify-between gap-4">
                 <div>
-                  <span className="text-[10px] font-bold text-amber-800 uppercase bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-                    {item.category || item.kategori || "Kegiatan"}
+                  <span
+                    className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-md border ${
+                      item.status === "published"
+                        ? "text-emerald-800 bg-emerald-50 border-emerald-200"
+                        : "text-amber-800 bg-amber-50 border-amber-200"
+                    }`}
+                  >
+                    {item.status}
                   </span>
-                  <h3 className="font-bold text-stone-900 text-sm mt-1">{item.title || item.judul}</h3>
+                  <h3 className="font-bold text-stone-900 text-sm mt-1">{item.title}</h3>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <Link
