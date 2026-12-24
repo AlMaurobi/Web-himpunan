@@ -29,13 +29,38 @@ function classifyTier(member: MemberItem): "pembina" | "bph" | "sekben" | "divis
   }
 
   const isDivisionScoped = /divisi|departemen|bidang|dept|biro|komisi/i.test(jab);
-  if (!isDivisionScoped && /^(ketua|wakil(\s+ketua)?|kahim|wakahim|ketum|waketum)\b/i.test(jab)) {
-    return "bph";
-  }
   if (!isDivisionScoped && /sekretaris|bendahara|sekum|bendum/i.test(jab)) {
     return "sekben";
   }
+  if (!isDivisionScoped && /^(ketua|wakil(\s+ketua)?|kahim|wakahim|ketum|waketum)\b/i.test(jab)) {
+    return "bph";
+  }
   return "divisi";
+}
+
+function getMemberRank(member: MemberItem): number {
+  const jab = (member.jabatan || "").trim();
+  // Cek "wakil" lebih dulu agar tidak tertangkap pola peran tanpa "wakil".
+  if (/wakil.*(sekretaris|sekum)/i.test(jab)) return 21;
+  if (/sekretaris|sekum/i.test(jab)) return 20;
+  if (/wakil.*(bendahara|bendum)/i.test(jab)) return 23;
+  if (/bendahara|bendum/i.test(jab)) return 22;
+  if (/^(wakil|wakahim|waketum)\b/i.test(jab)) return 11;
+  if (/^(ketua|kahim|ketum)\b/i.test(jab)) return 10;
+  if (/pembina|penasehat|penasihat|pelindung/i.test(jab)) return 1;
+  if (/koordinator|koor|kadiv|kabid/i.test(jab)) return 30;
+  return 99;
+}
+
+function sortByRank(items: MemberItem[]): MemberItem[] {
+  return [...items].sort((a, b) => {
+    const rankDiff = getMemberRank(a) - getMemberRank(b);
+    if (rankDiff !== 0) return rankDiff;
+    const urutanDiff =
+      (a.urutan ?? Number.MAX_SAFE_INTEGER) - (b.urutan ?? Number.MAX_SAFE_INTEGER);
+    if (urutanDiff !== 0) return urutanDiff;
+    return a.nama_lengkap.localeCompare(b.nama_lengkap, "id");
+  });
 }
 
 function groupByDivisi(items: MemberItem[]): { divisi: string; members: MemberItem[] }[] {
@@ -49,7 +74,10 @@ function groupByDivisi(items: MemberItem[]): { divisi: string; members: MemberIt
       map.set(key, [m]);
     }
   }
-  return Array.from(map.entries()).map(([divisi, list]) => ({ divisi, members: list }));
+  return Array.from(map.entries()).map(([divisi, list]) => ({
+    divisi,
+    members: sortByRank(list),
+  }));
 }
 
 function MemberCard({ member }: { member: MemberItem }) {
@@ -150,9 +178,9 @@ export default function StrukturPengurusView({
     }
 
     return {
-      pembina: tierPembina,
-      bph: tierBph,
-      sekben: tierSekben,
+      pembina: sortByRank(tierPembina),
+      bph: sortByRank(tierBph),
+      sekben: sortByRank(tierSekben),
       divisiGroups: groupByDivisi(tierDivisi),
       divisiOptions: ["Semua", ...uniqueDivisi],
     };
@@ -160,7 +188,7 @@ export default function StrukturPengurusView({
 
   const filteredMembers = useMemo(() => {
     if (selectedDivisi === "Semua") return members;
-    return members.filter((m) => (m.divisi || "").trim() === selectedDivisi);
+    return sortByRank(members.filter((m) => (m.divisi || "").trim() === selectedDivisi));
   }, [members, selectedDivisi]);
 
   if (members.length === 0) {
