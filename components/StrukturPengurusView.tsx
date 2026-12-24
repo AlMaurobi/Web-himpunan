@@ -40,16 +40,26 @@ function classifyTier(member: MemberItem): "pembina" | "bph" | "sekben" | "divis
 
 function getMemberRank(member: MemberItem): number {
   const jab = (member.jabatan || "").trim();
-  // Cek "wakil" lebih dulu agar tidak tertangkap pola peran tanpa "wakil".
-  if (/wakil.*(sekretaris|sekum)/i.test(jab)) return 21;
-  if (/sekretaris|sekum/i.test(jab)) return 20;
-  if (/wakil.*(bendahara|bendum)/i.test(jab)) return 23;
-  if (/bendahara|bendum/i.test(jab)) return 22;
-  if (/^(wakil|wakahim|waketum)\b/i.test(jab)) return 11;
-  if (/^(ketua|kahim|ketum)\b/i.test(jab)) return 10;
+  const isDivisionScoped = /divisi|departemen|bidang|dept|biro|komisi/i.test(jab);
+  const isWakil = /\bwakil?\b/i.test(jab);
+  const isDivLead = /kepala\s+divisi|ketua\s+divisi|kadiv|kabid|koordinator|\bkoor\b/i.test(jab);
+
   if (/pembina|penasehat|penasihat|pelindung/i.test(jab)) return 1;
-  if (/koordinator|koor|kadiv|kabid/i.test(jab)) return 30;
-  return 99;
+
+  if (isDivisionScoped && /sekretaris|bendahara|sekum|bendum/i.test(jab)) return 32;
+  if (/\bwakadiv\b|\bwakabid\b/i.test(jab) || ((isDivLead || isDivisionScoped) && isWakil)) {
+    return 31;
+  }
+  if (isDivLead) return 30;
+
+  // Cek "wakil" lebih dulu agar tidak tertangkap pola peran tanpa "wakil".
+  if (/wakil?.*(sekretaris|sekum)/i.test(jab)) return 21;
+  if (/sekretaris|sekum/i.test(jab)) return 20;
+  if (/wakil?.*(bendahara|bendum)/i.test(jab)) return 23;
+  if (/bendahara|bendum/i.test(jab)) return 22;
+  if (!isDivisionScoped && /^(wakil?|wakahim|waketum)\b/i.test(jab)) return 11;
+  if (!isDivisionScoped && /^(ketua|kahim|ketum)\b/i.test(jab)) return 10;
+  return 40;
 }
 
 function sortByRank(items: MemberItem[]): MemberItem[] {
