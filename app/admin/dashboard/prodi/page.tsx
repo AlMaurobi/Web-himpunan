@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { compressImage } from "@/lib/utils/image-compressor";
 import { ArrowLeft, Save, GraduationCap, Loader2 } from "lucide-react";
 
 function formatMisiToText(misi: unknown): string {
@@ -22,9 +23,20 @@ function parseMisiToArray(misiText: string): string[] {
     .filter(Boolean);
 }
 
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 export default function AdminProdiPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [fotoFile, setFotoFile] = useState<File | null>(null);
   const [formData, setFormData] = useState({
     id: 1,
     sejarah: "",
@@ -67,10 +79,40 @@ export default function AdminProdiPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (formData.foto_kaprodi_url && !fotoFile && !isValidHttpUrl(formData.foto_kaprodi_url)) {
+      alert("URL Foto Kaprodi harus diawali https:// atau http://");
+      return;
+    }
+
     setSaving(true);
     try {
+      let finalFotoUrl = formData.foto_kaprodi_url;
+
+      if (fotoFile) {
+        setUploading(true);
+        const compressedBlob = await compressImage(fotoFile);
+        const fileName = `kaprodi-${Date.now()}.webp`;
+
+        const { error: uploadError } = await supabase.storage
+          .from("members")
+          .upload(fileName, compressedBlob, {
+            contentType: "image/webp",
+            upsert: true,
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { data: publicUrlData } = supabase.storage
+          .from("members")
+          .getPublicUrl(fileName);
+
+        finalFotoUrl = publicUrlData.publicUrl;
+      }
+
       const payload = {
         ...formData,
+        foto_kaprodi_url: finalFotoUrl,
         misi: parseMisiToArray(formData.misi),
       };
 
@@ -79,12 +121,16 @@ export default function AdminProdiPage() {
         .upsert(payload);
 
       if (error) throw error;
+
+      setFormData((prev) => ({ ...prev, foto_kaprodi_url: finalFotoUrl }));
+      setFotoFile(null);
       alert("Profil Prodi berhasil diperbarui!");
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Terjadi kesalahan tidak diketahui";
       alert("Gagal menyimpan: " + message);
     } finally {
       setSaving(false);
+      setUploading(false);
     }
   };
 
@@ -142,16 +188,45 @@ export default function AdminProdiPage() {
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-stone-700 mb-1">URL Foto Kaprodi</label>
-            <input
-              type="text"
-              value={formData.foto_kaprodi_url}
-              onChange={(e) => setFormData({ ...formData, foto_kaprodi_url: e.target.value })}
-              className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
-              placeholder="https://..."
-            />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+            <div>
+              <label className="block text-xs font-bold text-stone-700 mb-1">
+                Unggah Foto Kaprodi (Kompresi WebP)
+              </label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => e.target.files && setFotoFile(e.target.files[0])}
+                className="w-full text-xs text-stone-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-stone-700 mb-1">
+                Atau URL Foto Kaprodi
+              </label>
+              <input
+                type="text"
+                value={formData.foto_kaprodi_url}
+                onChange={(e) => setFormData({ ...formData, foto_kaprodi_url: e.target.value })}
+                className="w-full px-3.5 py-2 text-xs border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-800 focus:outline-none"
+                placeholder="https://..."
+              />
+            </div>
           </div>
+
+          {formData.foto_kaprodi_url && (
+            <div className="flex items-center gap-3 p-3 bg-stone-50 rounded-xl border border-stone-200">
+              <img
+                src={formData.foto_kaprodi_url}
+                alt={formData.nama_kaprodi || "Foto Kaprodi"}
+                className="w-14 h-14 rounded-full object-cover border border-amber-800/30 shrink-0"
+              />
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-stone-800">Foto Kaprodi Saat Ini</p>
+                <p className="text-[11px] text-stone-500 truncate">{formData.foto_kaprodi_url}</p>
+              </div>
+            </div>
+          )}
 
           <div>
             <label className="block text-xs font-bold text-stone-700 mb-1">Sejarah Singkat Prodi</label>
@@ -193,8 +268,17 @@ export default function AdminProdiPage() {
             disabled={saving}
             className="w-full py-2.5 bg-amber-900 hover:bg-amber-800 text-amber-100 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50"
           >
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            <span>Simpan Perubahan Profil Prodi</span>
+            {saving ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>{uploading ? "Mengompresi & Mengunggah Foto..." : "Menyimpan..."}</span>
+              </>
+            ) : (
+              <>
+                <Save className="w-4 h-4" />
+                <span>Simpan Perubahan Profil Prodi</span>
+              </>
+            )}
           </button>
         </form>
       </div>
