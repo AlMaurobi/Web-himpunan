@@ -30,53 +30,53 @@ export default async function HimpunanPublicPage() {
   }
 
   return (
-    idiv className="min-h-screen flex flex-col bg-[#FAF7F2] text-stone-800">
-      imain className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12 w-full">
+    <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-stone-800">
+      <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12 w-full">
         {/* Header Kabinet */}
-        idiv className="text-center space-y-4 max-w-3xl mx-auto">
-          idiv className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-semibold shadow-sm">
-            iAward className="w-4 h-4 text-emerald-700" />
-            ispan>Periode {cabinet?.periode || "2025/2026"}i/span>
-          i/div>
-          ih1 className="text-3xl sm:text-5xl font-extrabold text-stone-900">
+        <div className="text-center space-y-4 max-w-3xl mx-auto">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-semibold shadow-sm">
+            <Award className="w-4 h-4 text-emerald-700" />
+            <span>Periode {cabinet?.periode || "2025/2026"}</span>
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-stone-900">
             {cabinet?.nama_kabinet || "Himpunan Mahasiswa PBSI"}
-          i/h1>
-          ip className="text-stone-600 text-base leading-relaxed">{cabinet?.visi || "Wadah aspirasi dan kreasi pengurus himpunan."}i/p>
-        i/div>
+          </h1>
+          <p className="text-stone-600 text-base leading-relaxed">{cabinet?.visi || "Wadah aspirasi dan kreasi pengurus himpunan."}</p>
+        </div>
 
         {/* List Pengurus */}
-        idiv className="space-y-6">
-          ih2 className="text-xl font-bold text-stone-900 flex items-center gap-2 border-b border-stone-200 pb-3">
-            iUsers className="w-5 h-5 text-amber-800" />
-            ispan>Struktur Kepengurusani/span>
-          i/h2>
+        <div className="space-y-6">
+          <h2 className="text-xl font-bold text-stone-900 flex items-center gap-2 border-b border-stone-200 pb-3">
+            <Users className="w-5 h-5 text-amber-800" />
+            <span>Struktur Kepengurusan</span>
+          </h2>
 
           {members.length === 0 ? (
-            idiv className="bg-white border border-stone-200 rounded-2xl p-12 text-center text-stone-400 shadow-sm">
+            <div className="bg-white border border-stone-200 rounded-2xl p-12 text-center text-stone-400 shadow-sm">
               Data susunan pengurus belum diunggah dari admin.
-            i/div>
+            </div>
           ) : (
-            idiv className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
               {members.map((m) => (
-                idiv key={m.id} className="bg-white border border-stone-200 rounded-2xl p-5 text-center space-y-3 shadow-sm hover:shadow-md transition-all">
+                <div key={m.id} className="bg-white border border-stone-200 rounded-2xl p-5 text-center space-y-3 shadow-sm hover:shadow-md transition-all">
                   {m.foto_url ? (
-                    iimg src={m.foto_url} alt={m.nama_lengkap} className="w-24 h-24 rounded-full object-cover mx-auto border-2 border-amber-700/30 shadow-sm" />
+                    <Image src={m.foto_url} alt={m.nama_lengkap} width={96} height={96} className="w-24 h-24 rounded-full object-cover mx-auto border-2 border-amber-700/30 shadow-sm" />
                   ) : (
-                    idiv className="w-24 h-24 rounded-full bg-amber-100 text-amber-900 flex items-center justify-center mx-auto font-bold text-xl border border-amber-200">
+                    <div className="w-24 h-24 rounded-full bg-amber-100 text-amber-900 flex items-center justify-center mx-auto font-bold text-xl border border-amber-200">
                       {m.nama_lengkap[0]}
-                    i/div>
+                    </div>
                   )}
-                  idiv>
-                    ih3 className="font-bold text-stone-900 text-sm line-clamp-1">{m.nama_lengkap}i/h3>
-                    ip className="text-xs text-amber-800 font-semibold mt-0.5">{m.jabatan}i/p>
-                    ip className="text-xs text-stone-500">{m.divisi}i/p>
-                  i/div>
-                i/div>
+                  <div>
+                    <h3 className="font-bold text-stone-900 text-sm line-clamp-1">{m.nama_lengkap}</h3>
+                    <p className="text-xs text-amber-800 font-semibold mt-0.5">{m.jabatan}</p>
+                    <p className="text-xs text-stone-500">{m.divisi}</p>
+                  </div>
+                </div>
               ))}
-            i/div>
+            </div>
           )}
-        i/div>
-      i/main>
-    i/div>
+        </div>
+      </main>
+    </div>
   );
 }
