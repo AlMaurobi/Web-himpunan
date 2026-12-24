@@ -47,15 +47,16 @@ export default function Navbar() {
           <nav className="hidden md:flex items-center gap-1.5">
             {navLinks.map((link) => {
               const Icon = link.icon;
-              const isActive = pathname === link.href;
+              const isActive =
+                link.href === "/" ? pathname === "/" : Boolean(pathname?.startsWith(link.href));
               return (
                 <Link
                   key={link.href}
                   href={link.href}
                   className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
                     isActive
-                      ? "bg-amber-800/80 text-white shadow-2xs"
-                      : "text-amber-200/80 hover:text-white hover:bg-amber-900/40"
+                      ? "bg-amber-800/85 text-white shadow-2xs"
+                      : "text-amber-100/85 hover:text-amber-50 hover:bg-amber-900/50"
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -92,7 +93,8 @@ export default function Navbar() {
         <div className="md:hidden bg-[#2A1810] border-t border-amber-900/50 px-4 pt-2 pb-4 space-y-1">
           {navLinks.map((link) => {
             const Icon = link.icon;
-            const isActive = pathname === link.href;
+            const isActive =
+              link.href === "/" ? pathname === "/" : Boolean(pathname?.startsWith(link.href));
             return (
               <Link
                 key={link.href}
@@ -100,8 +102,8 @@ export default function Navbar() {
                 onClick={() => setIsOpen(false)}
                 className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                   isActive
-                    ? "bg-amber-800/80 text-white"
-                    : "text-amber-200/80 hover:text-white hover:bg-amber-900/40"
+                    ? "bg-amber-800/85 text-white"
+                    : "text-amber-100/85 hover:text-amber-50 hover:bg-amber-900/50"
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />

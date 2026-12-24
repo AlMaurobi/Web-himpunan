@@ -49,39 +49,43 @@ export default async function HomePage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-stone-800">
       {/* Hero Section */}
-      <section className="relative py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full text-center space-y-6 scroll-mt-20" id="profil-prodi">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 border border-amber-300/80 text-amber-900 text-xs font-semibold shadow-sm">
-          <Award className="w-4 h-4 text-amber-700" />
-          <span>Program Studi Akreditasi {prodi?.akreditasi || "Unggul"}</span>
-        </div>
+      <div className="w-full bg-[radial-gradient(ellipse_at_top,rgba(180,83,9,0.08),transparent_65%)]">
+        <section className="relative pt-12 pb-16 sm:pt-16 sm:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full text-center space-y-5 scroll-mt-20" id="profil-prodi">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 border border-amber-300/80 text-amber-900 text-xs font-semibold shadow-sm">
+            <Award className="w-4 h-4 text-amber-700" />
+            <span>Program Studi Akreditasi {(prodi?.akreditasi || "Unggul").trim()}</span>
+          </div>
 
-        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-stone-900 max-w-4xl mx-auto leading-tight">
-          Pendidikan Bahasa & Sastra Indonesia
-        </h1>
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-stone-900 max-w-4xl mx-auto leading-tight">
+            Pendidikan Bahasa & Sastra Indonesia
+          </h1>
 
-        <p className="text-stone-600 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-          Menyatukan Bahasa, Memperdayakan Budaya.
-        </p>
-        <p className="text-stone-600 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-          Portal resmi integrasi civitas akademika dan Himpunan Mahasiswa PBSI.
-        </p>
+          <div className="space-y-1.5 max-w-2xl mx-auto">
+            <p className="text-amber-900 font-semibold text-base sm:text-lg leading-relaxed">
+              Menyatukan Bahasa, Memperdayakan Budaya.
+            </p>
+            <p className="text-stone-600 text-sm sm:text-base leading-relaxed">
+              Portal resmi integrasi civitas akademika dan Himpunan Mahasiswa PBSI.
+            </p>
+          </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
-          <Link
-            href="/berita"
-            className="px-6 py-3 bg-amber-800 hover:bg-amber-900 text-amber-50 font-medium rounded-xl shadow-md shadow-amber-900/20 transition-all flex items-center gap-2"
-          >
-            <span>Jelajahi Berita & Kegiatan</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-          <Link
-            href="/prodi"
-            className="px-6 py-3 bg-white border border-stone-300 hover:bg-stone-100 text-stone-800 font-medium rounded-xl transition-all shadow-sm"
-          >
-            Profil Program Studi
-          </Link>
-        </div>
-      </section>
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-6">
+            <Link
+              href="/berita"
+              className="px-6 py-3 bg-amber-800 hover:bg-amber-900 text-amber-50 font-medium rounded-xl shadow-md shadow-amber-900/20 transition-all flex items-center gap-2"
+            >
+              <span>Jelajahi Berita & Kegiatan</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/prodi"
+              className="px-6 py-3 bg-white border border-stone-400/70 hover:border-amber-700/60 hover:bg-amber-50/70 text-stone-900 font-medium rounded-xl transition-all shadow-sm"
+            >
+              Profil Program Studi
+            </Link>
+          </div>
+        </section>
+      </div>
 
       {/* Ringkasan Prodi & Himpunan */}
       <section className="py-12 bg-amber-100/40 border-y border-amber-200/60 scroll-mt-20" id="profil-himpunan">
