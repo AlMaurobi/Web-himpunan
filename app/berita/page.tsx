@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-import { connection } from "next/server";
+import { cacheLife } from "next/cache";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { Newspaper, Calendar, ArrowRight, Image as ImageIcon } from "lucide-react";
 
 export const instant = false;
@@ -16,9 +16,14 @@ interface ArticleListItem {
   categories: { nama?: string } | { nama?: string }[] | null;
 }
 
-export default async function BeritaListPage() {
-  await connection();
-  const supabase = await createClient();
+async function getPublishedArticles() {
+  "use cache";
+  cacheLife({ revalidate: 60 });
+
+  const supabase = createSupabaseClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
 
   const { data: articles } = await supabase
     .from("articles")
@@ -26,7 +31,11 @@ export default async function BeritaListPage() {
     .eq("status", "published")
     .order("published_at", { ascending: false });
 
-  const articleList = (articles ?? []) as ArticleListItem[];
+  return (articles ?? []) as ArticleListItem[];
+}
+
+export default async function BeritaListPage() {
+  const articleList = await getPublishedArticles();
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-stone-800">

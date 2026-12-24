@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { Metadata } from "next";
-import { cache, Suspense } from "react";
+import { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -9,7 +10,10 @@ import ShareButton from "@/components/ShareButton";
 
 export const instant = false;
 
-const getPublishedArticleBySlug = cache(async (slug: string) => {
+async function getPublishedArticleBySlug(slug: string) {
+  "use cache";
+  cacheLife({ revalidate: 60 });
+
   const supabase = createSupabaseClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -23,7 +27,7 @@ const getPublishedArticleBySlug = cache(async (slug: string) => {
     .single();
 
   return article;
-});
+}
 
 function detectImageMimeType(url: string): string | undefined {
   const cleanPath = url.split(/[?#]/)[0].toLowerCase();

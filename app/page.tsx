@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-import { connection } from "next/server";
+import { cacheLife } from "next/cache";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { ArrowRight, BookOpen, Award, Newspaper, Users, Calendar } from "lucide-react";
 
 export const instant = false;
@@ -16,9 +16,14 @@ interface ArticlePreview {
   categories: { nama?: string } | { nama?: string }[] | null;
 }
 
-export default async function HomePage() {
-  await connection();
-  const supabase = await createClient();
+async function getHomeData() {
+  "use cache";
+  cacheLife({ revalidate: 60 });
+
+  const supabase = createSupabaseClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
 
   const [{ data: articles }, { data: activeCabinet }, { data: prodi }] = await Promise.all([
     supabase
@@ -31,7 +36,15 @@ export default async function HomePage() {
     supabase.from("prodi_profile").select("*").limit(1).single(),
   ]);
 
-  const articleList = (articles ?? []) as ArticlePreview[];
+  return {
+    articleList: (articles ?? []) as ArticlePreview[],
+    activeCabinet,
+    prodi,
+  };
+}
+
+export default async function HomePage() {
+  const { articleList, activeCabinet, prodi } = await getHomeData();
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-stone-800">

@@ -1,6 +1,6 @@
 import Image from "next/image";
-import { createClient } from "@/lib/supabase/server";
-import { connection } from "next/server";
+import { cacheLife } from "next/cache";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { Building2, Award, CheckCircle2, UserCheck } from "lucide-react";
 
 export const instant = false;
@@ -18,11 +18,21 @@ function normalizeMisi(misi: unknown): string[] {
   return [];
 }
 
-export default async function ProdiPublicPage() {
-  await connection();
-  const supabase = await createClient();
+async function getProdiData() {
+  "use cache";
+  cacheLife({ revalidate: 60 });
+
+  const supabase = createSupabaseClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
 
   const { data: prodi } = await supabase.from("prodi_profile").select("*").limit(1).single();
+  return prodi;
+}
+
+export default async function ProdiPublicPage() {
+  const prodi = await getProdiData();
   const misiList = normalizeMisi(prodi?.misi);
 
   return (
